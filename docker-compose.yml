@@ -1,0 +1,16 @@
+version: "3.9"
+
+services:
+  research-assistant:
+    build: .
+    container_name: research-assistant
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./logs:/app/logs
+      - ./reports:/app/reports
+      - ./vectorstore:/app/vectorstore
+      - ./uploads:/app/uploads
+    restart: unless-stopped

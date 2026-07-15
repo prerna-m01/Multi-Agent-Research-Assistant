@@ -1,0 +1,13 @@
+.venv
+venv
+__pycache__
+.git
+.env
+
+logs/
+reports/
+uploads/
+vectorstore/
+
+.idea
+.vscode
