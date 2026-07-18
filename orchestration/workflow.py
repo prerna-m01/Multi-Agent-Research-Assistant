@@ -1,33 +1,57 @@
-import asyncio
+import time
 
 from orchestration.state import ResearchState
 
-from agents.planner_agent import PlannerAgent
 from agents.search_agent import SearchAgent
+from agents.research_agent import ResearchAgent
 from agents.summarizer_agent import SummarizerAgent
+from agents.writer_agent import WriterAgent
+from agents.critic_agent import CriticAgent
 from agents.report_agent import ReportAgent
+from schemas.research_state import ResearchState
 
 from database.db import SessionLocal
-
-from database.crud import (
-    update_status,
-    update_report
-)
+from database.crud import update_report, update_status
 
 from core.logger import logger
 
 
 class ResearchWorkflow:
+    """
+    Orchestrates the complete multi-agent research workflow.
+
+    Flow:
+        Search
+            ↓
+        Research
+            ↓
+        Summarizer
+            ↓
+        Writer
+            ↓
+        Critic
+            ↓
+      Approved?
+      /       \
+    Yes        No
+     |          |
+     |     Writer Revision
+     |          |
+     └──────────┘
+            ↓
+        Report
+    """
+
+    MAX_RETRIES = 2
 
     def __init__(self):
 
-        self.planner = PlannerAgent()
-
-        self.searcher = SearchAgent()
-
-        self.summarizer = SummarizerAgent()
-
-        self.reporter = ReportAgent()
+        self.search_agent = SearchAgent()
+        self.research_agent = ResearchAgent()
+        self.summarizer_agent = SummarizerAgent()
+        self.writer_agent = WriterAgent()
+        self.critic_agent = CriticAgent()
+        self.report_agent = ReportAgent()
 
     async def run(
         self,
@@ -37,6 +61,8 @@ class ResearchWorkflow:
 
         db = SessionLocal()
 
+        start_time = time.time()
+
         try:
 
             update_status(
@@ -45,61 +71,128 @@ class ResearchWorkflow:
                 "running"
             )
 
-            logger.info(
-                f"Research started: {query}"
+            logger.info("=" * 60)
+            logger.info("Research Workflow Started")
+            logger.info(f"Query: {query}")
+            logger.info("=" * 60)
+
+            state = ResearchState(
+                query=query
             )
 
-            state: ResearchState = {
-                "query": query,
-                "plan": [],
-                "search_results": [],
-                "summary": "",
-                "final_report": ""
-            }
+            # =====================================================
+            # STEP 1 : SEARCH
+            # =====================================================
 
-            planner_task = asyncio.create_task(
-                self.planner.run(query)
-            )
+            logger.info("[1/6] Search Agent")
 
-            search_task = asyncio.create_task(
-                self.searcher.run(query)
-            )
+            state = self.search_agent.run(state)
 
-            state["plan"] = await planner_task
+            # =====================================================
+            # STEP 2 : RESEARCH
+            # =====================================================
 
-            logger.info(
-                "Planning completed"
-            )
+            logger.info("[2/6] Research Agent")
 
-            state["search_results"] = await search_task
+            state = self.research_agent.run(state)
 
-            logger.info(
-                "Search completed"
-            )
+            # =====================================================
+            # STEP 3 : SUMMARIZE
+            # =====================================================
 
-            state = await self.summarizer.run(
-                state
-            )
+            logger.info("[3/6] Summarizer Agent")
 
-            logger.info(
-                "Summary completed"
-            )
+            state = self.summarizer_agent.run(state)
 
-            state = await self.reporter.run(
-                state
-            )
+            # =====================================================
+            # STEP 4 : WRITER
+            # =====================================================
 
-            logger.info(
-                "Report completed"
-            )
+            logger.info("[4/6] Writer Agent")
+
+            state = self.writer_agent.run(state)
+
+            # =====================================================
+            # STEP 5 : CRITIC
+            # =====================================================
+
+            logger.info("[5/6] Critic Agent")
+
+            state = self.critic_agent.run(state)
+
+            # =====================================================
+            # REFLECTION LOOP
+            # =====================================================
+
+            for attempt in range(self.MAX_RETRIES):
+
+                if state.review.decision == "Approved":
+
+                    logger.info(
+                        "Report approved by Critic Agent."
+                    )
+
+                    break
+
+                logger.info(
+                    f"Revision requested "
+                    f"({attempt + 1}/{self.MAX_RETRIES})"
+                )
+
+                state.feedback = "\n".join(
+                    state.review.recommended_changes
+                    
+                )
+
+                logger.info("Writer Agent revising report...")
+
+                state = self.writer_agent.run(state)
+
+                logger.info("Critic Agent reviewing revised report...")
+
+                state = self.critic_agent.run(state)
+
+            # =====================================================
+            # STEP 6 : REPORT
+            # =====================================================
+
+            logger.info("[6/6] Report Agent")
+
+            result = self.report_agent.run(state)
 
             update_report(
                 db,
                 report_id,
-                state["final_report"]
+                result["final_report"]
             )
 
-            return state
+            update_status(
+                db,
+                report_id,
+                "completed"
+            )
+
+            execution_time = round(
+                time.time() - start_time,
+                2
+            )
+
+            logger.info("=" * 60)
+            logger.info("Research Workflow Completed")
+            logger.info(
+                f"Execution Time : {execution_time} seconds"
+            )
+            logger.info(
+                f"Critic Score   : "
+                f"{result['review']['overall_score']}"
+            )
+            logger.info(
+                f"Decision       : "
+                f"{result['review']['decision']}"
+            )
+            logger.info("=" * 60)
+
+            return result
 
         except Exception as e:
 
@@ -109,11 +202,9 @@ class ResearchWorkflow:
                 "failed"
             )
 
-            logger.exception(
-                str(e)
-            )
+            logger.exception(e)
 
-            raise e
+            raise
 
         finally:
 

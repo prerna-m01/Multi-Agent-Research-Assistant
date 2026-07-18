@@ -6,7 +6,7 @@ from schemas.request import ResearchRequest
 from orchestration.workflow import ResearchWorkflow
 
 from database.db import SessionLocal
-
+import traceback
 from database.crud import (
     create_research_job,
     get_report_by_id
@@ -51,7 +51,7 @@ async def research(
         }
 
     except Exception as e:
-
+        traceback.print_exc() 
         logger.exception(
             "Research failed"
         )

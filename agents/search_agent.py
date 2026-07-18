@@ -1,13 +1,31 @@
-from services.tavily_service import TavilyService
+from tavily import TavilyClient
+import os
 
 
 class SearchAgent:
 
     def __init__(self):
-        self.search_service = TavilyService()
+        self.client = TavilyClient(api_key=os.getenv("TAVILY_API_KEY"))
 
-    async def run(
-        self,
-        query: str
-    ):
-        return self.search_service.search(query)
+    def run(self, state):
+
+        query = state.query
+
+        response = self.client.search(
+            query=query,
+            search_depth="advanced",
+            max_results=5
+        )
+
+        search_results = []
+
+        for result in response["results"]:
+            search_results.append({
+                "title": result["title"],
+                "url": result["url"],
+                "content": result["content"]
+            })
+
+        state.search_results = search_results
+
+        return state

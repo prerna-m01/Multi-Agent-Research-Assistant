@@ -1,24 +1,34 @@
-from services.llm_service import LLMService
+from datetime import datetime
+
+from schemas.research_state import ResearchState
 
 
 class ReportAgent:
 
-    def __init__(self):
-        self.llm = LLMService()
+    def run(self, state: ResearchState):
 
-    async def run(
-        self,
-        state
-    ):
-        prompt = f"""
-Create a detailed research report.
+        review = state.review
 
-Summary:
-{state['summary']}
-"""
+        report = {
+            "query": state.query,
 
-        report = self.llm.generate(prompt)
+            "generated_at": datetime.utcnow().isoformat(),
 
-        state["final_report"] = report
+            "research": state.research,
 
-        return state
+            "summary": state.summary,
+
+            "final_report": state.final_report,
+
+            "review": {
+                "overall_score": review.overall_score,
+                "decision": review.decision,
+                "strengths": review.strengths,
+                "weaknesses": review.weaknesses,
+                "recommended_changes": review.recommended_changes
+            },
+
+            "approved": review.decision == "Approved"
+        }
+
+        return report

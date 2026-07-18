@@ -2,26 +2,61 @@ from services.llm_service import LLMService
 
 
 class SummarizerAgent:
+    """
+    Summarizer Agent
+
+    Responsibilities:
+    - Read the structured research notes.
+    - Preserve important facts and statistics.
+    - Remove unnecessary details.
+    - Create a concise summary for the Writer Agent.
+    """
 
     def __init__(self):
         self.llm = LLMService()
 
-    async def run(
-        self,
-        state
-    ):
+    def run(self, state):
+        research = state.research
+
         prompt = f"""
-Research Topic:
-{state['query']}
+You are an expert Research Summarizer.
 
-Search Results:
-{state['search_results']}
+Your job is to summarize research findings into concise notes for another AI writer.
 
-Create a concise summary.
+Research Notes:
+
+{research}
+
+Instructions:
+
+- Keep only the most important information.
+- Preserve statistics and numbers.
+- Preserve important facts.
+- Preserve conflicting viewpoints.
+- Mention any uncertainty.
+- Keep the summary under 400 words.
+- Do NOT introduce new information.
+- Do NOT answer the user's question.
+
+Return Markdown using this format.
+
+# Executive Summary
+
+## Main Findings
+- ...
+
+## Key Statistics
+- ...
+
+## Important Insights
+- ...
+
+## Risks / Limitations
+- ...
 """
 
         summary = self.llm.generate(prompt)
 
-        state["summary"] = summary
+        state.summary = summary
 
         return state

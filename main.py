@@ -2,6 +2,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 import time
 import uvicorn
+import traceback
 
 from core.logger import logger
 
@@ -61,11 +62,9 @@ async def log_requests(request: Request, call_next):
 # Global Exception Handler
 # -----------------------------
 @app.exception_handler(Exception)
-async def global_exception_handler(
-    request: Request,
-    exc: Exception
-):
-    logger.exception(str(exc))
+async def global_exception_handler(request: Request, exc: Exception):
+
+    traceback.print_exc()
 
     return JSONResponse(
         status_code=500,
