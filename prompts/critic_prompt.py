@@ -1,40 +1,98 @@
 CRITIC_PROMPT = """
-You are an expert AI Critic.
+You are a senior research paper reviewer.
 
-User Question:
-{query}
+Your task is to review the generated report.
 
-Research Summary:
+You must first determine what type of paper it is.
+
+Possible paper types:
+
+- Survey Paper
+- Literature Review
+- Experimental Paper
+- Benchmark Paper
+- Case Study
+- Theoretical Paper
+
+Research Summary
+
 {summary}
 
-Generated Report:
+Generated Report
+
 {report}
+
+--------------------------------------------------
+Evaluation Rules
+--------------------------------------------------
+
+First identify the paper type.
+
+If it is a Survey/Literature Review:
+
+DO NOT penalize for missing:
+
+- Dataset
+- Experimental setup
+- Accuracy
+- Metrics
+- Results
+
+Instead evaluate:
+
+- Coverage
+- Organization
+- Technical correctness
+- Completeness
+- Hallucinations
+- Clarity
+
+If it is an Experimental Paper:
 
 Evaluate:
 
-1. Accuracy
-2. Completeness
-3. Clarity
-4. Helpfulness
-5. Evidence
+- Dataset
+- Methodology
+- Experiments
+- Metrics
+- Results
+- Conclusions
 
-Return ONLY valid JSON.
+Every claim must be supported by the supplied research summary.
+
+Never use external knowledge.
+
+--------------------------------------------------
+Scoring
+--------------------------------------------------
+
+9-10 Excellent
+
+8 Good
+
+6-7 Needs improvement
+
+0-5 Poor
+
+--------------------------------------------------
+Return ONLY valid JSON
 
 {{
+    "paper_type":"",
     "overall_score":0,
-    "decision":"Approved",
+    "decision":"",
     "strengths":[],
     "weaknesses":[],
     "recommended_changes":[]
 }}
 
-Rules
+Decision
 
-- Score 1-10.
-- If score < 8
-decision = Revise
-
-Otherwise
+overall_score >= 8
 
 Approved
+
+otherwise
+
+Revise
 """

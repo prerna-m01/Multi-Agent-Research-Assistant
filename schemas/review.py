@@ -1,11 +1,17 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
+from typing import List
 
 
 class Review(BaseModel):
-    overall_score: float = Field(default=0.0)
-    decision: str = "Pending"
 
-    strengths: list[str] = Field(default_factory=list)
-    weaknesses: list[str] = Field(default_factory=list)
+    paper_type: str
 
-    recommended_changes: list[str] = Field(default_factory=list)
+    overall_score: int
+
+    decision: str
+
+    strengths: List[str]
+
+    weaknesses: List[str]
+
+    recommended_changes: List[str]

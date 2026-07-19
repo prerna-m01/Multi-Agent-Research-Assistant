@@ -59,4 +59,10 @@ Return Markdown using this format.
 
         state.summary = summary
 
+        print("=" * 80)
+        print("SUMMARY OUTPUT")
+        print("=" * 80)
+        print(state.summary)
+
         return state
+

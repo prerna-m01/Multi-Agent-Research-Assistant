@@ -10,10 +10,20 @@ class ResearchAgent:
     def run(self, state):
 
         prompt = RESEARCH_PROMPT.format(
+
             query=state.query,
-            search_results=state.search_results
+
+            context=state.context
+
         )
 
         state.research = self.llm.generate(prompt)
 
+        print("=" * 80)
+        print("RESEARCH OUTPUT")
+        print("=" * 80)
+        print(state.research)
+
         return state
+    
+    

@@ -1,31 +1,15 @@
-from tavily import TavilyClient
-import os
+from services.rag_service import retrieve_context
 
 
 class SearchAgent:
 
-    def __init__(self):
-        self.client = TavilyClient(api_key=os.getenv("TAVILY_API_KEY"))
-
     def run(self, state):
 
-        query = state.query
-
-        response = self.client.search(
-            query=query,
-            search_depth="advanced",
-            max_results=5
+        context, sources = retrieve_context(
+            state.query
         )
 
-        search_results = []
-
-        for result in response["results"]:
-            search_results.append({
-                "title": result["title"],
-                "url": result["url"],
-                "content": result["content"]
-            })
-
-        state.search_results = search_results
+        state.context = context
+        state.search_results = sources
 
         return state

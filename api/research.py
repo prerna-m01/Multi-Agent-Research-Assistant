@@ -40,15 +40,24 @@ async def research(
             f"Research job created: {job.id}"
         )
 
-        await workflow.run(
-            request.query,
-            job.id
+        result = await workflow.run(
+        request.query,
+        job.id
         )
 
         return {
-            "job_id": job.id,
-            "status": "completed"
-        }
+
+        "job_id": job.id,
+
+        "status": "completed",
+
+        "approved": result["approved"],
+
+        "critic_review": result["review"],
+
+        "final_report": result["final_report"]
+
+    }
 
     except Exception as e:
         traceback.print_exc() 

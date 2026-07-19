@@ -29,4 +29,10 @@ class WriterAgent:
 
         state.final_report = report
 
+        print("=" * 80)
+        print("WRITER OUTPUT")
+        print("=" * 80)
+        print(state.final_report)
+
         return state
+    

@@ -1,4 +1,5 @@
 from pydantic import BaseModel, Field
+from typing import Optional
 
 from schemas.review import Review
 
@@ -6,6 +7,8 @@ from schemas.review import Review
 class ResearchState(BaseModel):
 
     query: str
+
+    context: str = ""
 
     search_results: list = Field(default_factory=list)
 
@@ -15,6 +18,6 @@ class ResearchState(BaseModel):
 
     feedback: str = ""
 
-    review: Review = Field(default_factory=Review)
+    review: Optional[Review] = None
 
     final_report: str = ""
