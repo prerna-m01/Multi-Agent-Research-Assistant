@@ -1,520 +1,335 @@
 ﻿# Multi-Agent Research Assistant
 
-An AI-powered **Multi-Agent Research Assistant** built with **FastAPI**, **LangChain**, **ChromaDB**, **Hugging Face Embeddings**, **Google Gemini**, **Groq**, and **Tavily Search**.
+An AI-powered multi-agent system that automatically analyzes academic research papers using Retrieval-Augmented Generation (RAG), hybrid search, and specialized AI agents.
 
-The application allows users to:
-
-- Upload research papers (PDFs)
-- Build a Retrieval-Augmented Generation (RAG) knowledge base
-- Ask questions about uploaded documents
-- Perform autonomous web research using multiple AI agents
-- Generate structured research reports
+The system extracts information from research papers, retrieves relevant context, generates structured summaries, critiques research quality, and produces comprehensive reports.
 
 ---
 
-# Features
+## 🚀 Features
 
-- Multi-Agent AI Architecture
-- Retrieval-Augmented Generation (RAG)
-- PDF Upload & Processing
-- Chroma Vector Database
-- Hugging Face Sentence Transformers
-- Google Gemini Integration
-- Automatic Groq Fallback
-- Tavily Web Search
-- FastAPI REST APIs
-- Swagger UI
-- Docker & Docker Compose Support
+- 📄 Upload research papers (PDF)
+- 🔍 Hybrid Retrieval (Dense Embeddings + BM25)
+- 🧠 Multi-Agent Architecture
+- 📑 Automatic metadata extraction
+- 📖 OCR support for scanned PDFs
+- ✂️ Section-aware document chunking
+- 🚫 Reference page filtering
+- 📂 Parent-child chunking strategy
+- 🤖 Gemini with automatic Groq fallback
+- 📝 Structured research report generation
+- ⚡ FastAPI REST APIs
+- 🗄️ ChromaDB Vector Database
 
 ---
 
-# Architecture
+# System Architecture
 
-```text
-                           User
-                             │
-                             ▼
-                      FastAPI Backend
-                             │
-                             ▼
-                     Research Workflow
-                             │
-        ┌────────────────────┼────────────────────┐
-        │                    │                    │
-        ▼                    ▼                    ▼
- Planner Agent        Research Agent      Search Agent
-        │                    │                    │
-        │                    ▼                    │
-        │            Researcher Agent             │
-        │                    │                    │
-        └──────────────┬─────┴─────┬──────────────┘
-                       ▼           ▼
-               Summarizer Agent   Writer Agent
-                       │           │
-                       └─────┬─────┘
-                             ▼
-                      Report Agent
-                             │
-                             ▼
-                        LLM Service
-                  Gemini → Groq Fallback
-                             │
-           ┌─────────────────┴─────────────────┐
-           │                                   │
-           ▼                                   ▼
-      Tavily Search                     RAG Service
-                                               │
-                                               ▼
-                                        Chroma Vector DB
 ```
-
----
-
-# Agent Responsibilities
-
-## Planner Agent
-
-Creates a structured research plan by breaking complex user queries into manageable steps.
-
----
-
-## Research Agent
-
-Coordinates the overall research workflow and manages communication between specialized agents.
-
----
-
-## Researcher Agent
-
-Performs in-depth analysis of retrieved information and extracts key insights.
-
----
-
-## Search Agent
-
-Searches the web using Tavily API and retrieves relevant information.
-
----
-
-## Summarizer Agent
-
-Summarizes research papers and retrieved web content into concise, meaningful summaries.
-
----
-
-## Writer Agent
-
-Produces well-written responses by combining research findings into coherent explanations.
-
----
-
-## Report Agent
-
-Generates structured research reports from the collected information.
-
----
-
-# RAG Pipeline
-
-```text
-Upload PDF
-     │
-     ▼
-PyPDFLoader
-     │
-     ▼
-RecursiveCharacterTextSplitter
-     │
-     ▼
-HuggingFace Embeddings
-     │
-     ▼
-Chroma Vector Database
-     │
-     ▼
-Similarity Search
-     │
-     ▼
-LLM (Gemini → Groq)
-     │
-     ▼
-Answer
+                                User Uploads PDF
+                                        │
+                                        ▼
+                              PDF Processing Service
+                                        │
+          ┌─────────────────────────────┼─────────────────────────────┐
+          │                             │                             │
+          ▼                             ▼                             ▼
+     PyMuPDF Loader               OCR Fallback             Metadata Extraction
+                                                      (Title, Authors, Abstract)
+          │
+          ▼
+   Reference Page Filtering
+          │
+          ▼
+     Section Detection
+          │
+          ▼
+ Parent → Child Chunking
+          │
+          ▼
+ Metadata Enrichment
+          │
+          ▼
+      ChromaDB Vector Store
+          │
+      ┌───┴─────────────┐
+      ▼                 ▼
+ Dense Retrieval     BM25 Retrieval
+      │                 │
+      └────── Hybrid Retrieval ───────┘
+                      │
+                      ▼
+            Parent Context Expansion
+                      │
+                      ▼
+                Multi-Agent Pipeline
+                      │
+      ┌─────────────────────────────────────────────┐
+      │                                             │
+      ▼                                             ▼
+ Planner Agent                               Search Agent
+      │                                             │
+      ▼                                             ▼
+ Research Agent ----------------------------► Review.py
+      │                                             │
+      ▼                                             ▼
+ Summarizer Agent --------------------------► Critic Agent
+      │
+      ▼
+ Writer Agent
+      │
+      ▼
+ Final Research Report
 ```
-
----
-
-# Tech Stack
-
-## Backend
-
-- Python 3.12
-- FastAPI
-- Uvicorn
-
-## AI Framework
-
-- LangChain
-
-## Embedding Model
-
-- sentence-transformers/all-MiniLM-L6-v2
-
-## Vector Database
-
-- ChromaDB
-
-## Large Language Models
-
-- Google Gemini
-- Groq
-
-## Search
-
-- Tavily Search API
-
-## PDF Processing
-
-- PyPDFLoader
-
-## Containerization
-
-- Docker
-- Docker Compose
 
 ---
 
 # Project Structure
 
-```text
+```
 multi_agent_research_assistant/
-
-├── agents/
-│   ├── __init__.py
+│
+├── agents/                # AI agents
 │   ├── planner_agent.py
-│   ├── report_agent.py
-│   ├── research_agent.py
-│   ├── researcher_agent.py
 │   ├── search_agent.py
+│   ├── research_agent.py
 │   ├── summarizer_agent.py
-│   └── writer_agent.py
+│   ├── writer_agent.py
+│   ├── critic_agent.py
+│   └── review_agent.py
 │
-├── api/
-│   ├── chat.py
-│   ├── research.py
-│   └── upload.py
+├── api/                   # FastAPI endpoints
 │
-├── core/
-│   └── config.py
+├── core/                  # Configuration & utilities
 │
-├── orchestration/
-│   └── workflow.py
+├── database/              # Database operations
+│
+├── orchestration/         # Multi-agent workflow
+│
+├── prompts/               # Agent prompts
+│
+├── reports/               # Generated reports
+│
+├── schemas/               # Pydantic schemas
 │
 ├── services/
-│   ├── llm_service.py
 │   ├── rag_service.py
-│   └── tavily_service.py
+│   ├── pdf_processor.py
+│   └── embedding_service.py
+│
+├── tests/
+│
+├── tools/
 │
 ├── uploads/
+│
 ├── vectorstore/
-├── reports/
+│
 ├── logs/
 │
+├── .env
 ├── Dockerfile
-├── docker-compose.yml
-├── main.py
-├── pyproject.toml
-├── uv.lock
-└── README.md
-```
-
----
-
-# API Endpoints
-
-## Upload PDF
-
-```
-POST /upload
-```
-
-Uploads a PDF and stores its embeddings in ChromaDB.
-
----
-
-## Chat with Uploaded Document
-
-```
-POST /chat
-```
-
-Example Request
-
-```json
-{
-  "question": "Summarize this paper."
-}
-```
-
----
-
-## Research Endpoint
-
-```
-POST /research
-```
-
-Example Request
-
-```json
-{
-  "query": "Recent advances in Large Language Models"
-}
-```
-
----
-
-# Environment Variables
-
-Create a `.env` file.
-
-```env
-GOOGLE_API_KEY=your_google_api_key
-
-GROQ_API_KEY=your_groq_api_key
-
-TAVILY_API_KEY=your_tavily_api_key
-```
-
----
-
-# Installation
-
-## Clone Repository
-
-```bash
-git clone https://github.com/yourusername/multi_agent_research_assistant.git
-
-cd multi_agent_research_assistant
-```
-
----
-
-## Install Dependencies
-
-Using UV
-
-```bash
-uv sync
-```
-
-Or using pip
-
-```bash
-pip install -r requirements.txt
-```
-
----
-
-# Running Locally
-
-```bash
-uv run uvicorn main:app --reload
-```
-
-Application
-
-```
-http://localhost:8000
-```
-
-Swagger UI
-
-```
-http://localhost:8000/docs
-```
-
----
-
-# Running with Docker
-
-## Build
-
-```bash
-docker compose build
-```
-
-## Start
-
-```bash
-docker compose up
-```
-
-## Stop
-
-```bash
-docker compose down
-```
-
-Application
-
-```
-http://localhost:8000
-```
-
-Swagger UI
-
-```
-http://localhost:8000/docs
-```
-
----
-
-# LLM Failover
-
-The application first attempts to use **Google Gemini**.
-
-If Gemini encounters:
-
-- Rate limits
-- Quota exceeded
-- Temporary API errors
-
-the request is automatically routed to **Groq**.
-
-```text
-User
- │
- ▼
-Gemini
- │
- ├── Success
- │      │
- │      ▼
- │   Response
- │
- └── Failure
-        │
-        ▼
-      Groq
-        │
-        ▼
-    Response
+├── requirements.txt
+└── main.py
 ```
 
 ---
 
 # Workflow
 
-```text
-User Query
-      │
-      ▼
-Planner Agent
-      │
-      ▼
-Research Agent
-      │
-      ▼
-Search Agent
-      │
-      ▼
-Researcher Agent
-      │
-      ▼
-Summarizer Agent
-      │
-      ▼
-Writer Agent
-      │
-      ▼
-Report Agent
-      │
-      ▼
-Final Response
-```
+### 1. Upload PDF
+
+The user uploads a research paper through the FastAPI endpoint.
+
+↓
+
+### 2. PDF Processing
+
+The system
+
+- extracts text using PyMuPDF
+- performs OCR if necessary
+- extracts metadata
+- removes reference pages
+- identifies document sections
+
+↓
+
+### 3. Chunking
+
+The processed document is converted into
+
+- parent documents
+- child chunks
+
+Each chunk is enriched with metadata.
+
+↓
+
+### 4. Indexing
+
+The chunks are stored inside ChromaDB while BM25 indexes are built for lexical retrieval.
+
+↓
+
+### 5. Query Processing
+
+For every user query the system
+
+- checks metadata cache
+- performs hybrid retrieval
+- expands parent context
+- prepares context for the LLM
+
+↓
+
+### 6. Multi-Agent Analysis
+
+The retrieved context flows through specialized agents.
+
+Planner
+
+↓
+
+Search
+
+↓
+
+Research
+
+↓
+
+Summarizer
+
+↓
+
+Critic
+
+↓
+
+Writer
+
+↓
+
+Final Report
 
 ---
 
-# Current Capabilities
+# AI Agents
 
-- Upload PDF documents
-- Generate document embeddings
-- Store embeddings in ChromaDB
-- Ask questions about uploaded PDFs
-- Generate paper summaries
-- Multi-agent research workflow
-- Web search with Tavily
-- Gemini and Groq LLM support
-- Dockerized deployment
-- Swagger API documentation
+## Planner Agent
+
+Plans the research workflow and determines the execution order.
+
+---
+
+## Search Agent
+
+Retrieves relevant document chunks using hybrid retrieval.
+
+---
+
+## Research Agent
+
+Analyzes retrieved content and extracts key information.
+
+---
+
+## Summarizer Agent
+
+Produces structured summaries and highlights important findings.
+
+---
+
+## Critic Agent
+
+Evaluates limitations, weaknesses, and missing information.
+
+---
+
+## Writer Agent
+
+Combines outputs from all agents into a structured research report.
+
+---
+
+## Review Agent
+
+Performs quality validation before generating the final response.
+
+---
+
+# Tech Stack
+
+### Backend
+
+- FastAPI
+- Python
+
+### LLMs
+
+- Google Gemini
+- Groq (Fallback)
+
+### Retrieval
+
+- LangChain
+- ChromaDB
+- BM25
+- Sentence Transformers
+
+### PDF Processing
+
+- PyMuPDF
+- OCR
+
+### AI
+
+- Retrieval-Augmented Generation (RAG)
+- Hybrid Search
+- Multi-Agent Systems
+
+---
+
+# Current Features
+
+✅ PDF Upload
+
+✅ OCR Support
+
+✅ Metadata Extraction
+
+✅ Hybrid Retrieval
+
+✅ ChromaDB Integration
+
+✅ BM25 Search
+
+✅ Parent-Child Chunking
+
+✅ Reference Filtering
+
+✅ Multi-Agent Workflow
+
+✅ Structured Report Generation
+
+✅ Gemini → Groq Fallback
 
 ---
 
 # Future Improvements
 
-- Hybrid Search (Vector + BM25)
-- Cross-Encoder Reranking
-- Multi-PDF Retrieval
-- Conversation Memory
-- Citation Generation
-- Streaming Responses
-- PDF Report Export
-- Authentication & Authorization
-- Kubernetes Deployment
-- Multi-LLM Routing
-- Agent Memory
-- LangGraph Integration
-
----
-
-# Example Use Cases
-
-- Research paper summarization
-- Literature review assistance
-- Question answering over PDFs
-- Academic research
-- Technical document analysis
-- AI-assisted report generation
-- Web-assisted research
-
----
-
-# Screenshots
-
-You can add screenshots for:
-
-- Swagger UI
-- PDF Upload API
-- Chat API
-- Research API
-- Docker Containers
-- Vector Database
-- Generated Research Reports
-
----
-
-# License
-
-This project is licensed under the **MIT License**.
-
----
-
-# Acknowledgements
-
-- FastAPI
-- LangChain
-- ChromaDB
-- Hugging Face
-- Google Gemini
-- Groq
-- Tavily Search
-- Docker
+- Query routing
+- Multi-document analysis
+- Citation-aware retrieval
+- Agent memory
+- Streaming responses
+- Web research integration
+- Research paper comparison
+- Knowledge graph generation
 
 ---
 
 # Author
 
 **Prerna Mishra**
-
-GitHub: https://github.com/prerna-m01
-
