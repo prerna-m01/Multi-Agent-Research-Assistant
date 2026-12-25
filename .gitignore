@@ -11,3 +11,9 @@ wheels/
 
 # Environment Variables
 .env
+
+# Runtime data (created by the app)
+logs/
+uploads/
+vectorstore/
+research.db
