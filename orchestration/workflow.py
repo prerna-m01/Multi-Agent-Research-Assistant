@@ -1,4 +1,5 @@
 import json
+import os
 import time
 
 from schemas.research_state import ResearchState
@@ -298,6 +299,8 @@ class ResearchWorkflow:
             "recommended_changes": review.recommended_changes
 
         }
+
+        os.makedirs("reports", exist_ok=True)
 
         with open(
             "reports/critic_reviews.jsonl",
