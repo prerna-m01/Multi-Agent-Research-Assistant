@@ -16,4 +16,5 @@ wheels/
 logs/
 uploads/
 vectorstore/
+reports/
 research.db
